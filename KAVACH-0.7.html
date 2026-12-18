@@ -1,0 +1,924 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>KAVACH | Firewall policy review</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1726;color:#eff7ff;font:16px/1.55 system-ui;margin:5% auto;padding:0 5%;max-width:1160px}header,nav,section{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}b,small{color:#62e1ce;letter-spacing:2px}h1{font-size:clamp(30px,5vw,50px);letter-spacing:-1.5px;margin:30px 0 0}p,summary{color:#b4c8dc}article,details{border:1px solid #30465d;background:#122438;padding:18px;border-radius:12px;margin:12px 0}section article{flex:1;min-width:125px}strong{display:block;font-size:30px}button,select{font:inherit;background:#24435c;color:white;padding:10px 16px;border:none;border-radius:7px;cursor:pointer}button:first-child{background:#62e1ce;color:#071d28;font-weight:bold}textarea{background:#081321;color:white;border:1px solid #496078;width:100%;height:190px;padding:12px;white-space:pre;font:14px/1.6 monospace}summary{cursor:pointer}h3{margin:3px 0}code{color:#a9c5e6}#rows article{border-left:4px solid #62e1ce;overflow-wrap:anywhere}#rows .High{border-left-color:#ff9278}#rows .Review{border-left-color:#ffcc72}#err{color:#ffac92} @media print{body,p,code,b{color:black}button,details,select{display:none}article{break-inside:avoid}}
+body{max-width:1380px;margin:32px auto}input,select{min-width:0;max-width:100%;border-radius:8px;padding:11px;background:#1b334b;color:white;border:1px solid #3d5369}input[type=search]{flex:1;min-width:220px}button:hover{filter:brightness(1.2)}button:disabled{opacity:.45}pre{white-space:pre-wrap;max-height:320px;overflow:auto}#stats article{min-width:100px;margin:18px 0 6px;padding:12px;font-size:14px}#bar{display:flex;overflow:hidden;border-radius:6px;height:10px}#rows .Critical{border-color:#ff637f}#rows .Disabled,#rows .Partial{border-color:#899abf}#rows p{margin:6px 0}#rows article{margin:8px 0}summary{font-weight:600}#pager{justify-content:center}#count{font-variant-numeric:tabular-nums}
+@media print{header,nav,body>article,#err,details{display:none}#rows article{background:white;padding:6px}body{font-size:11px;margin:0}#stats article{background:white}}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}.pair>div{border-top:1px solid #395166;padding:12px 4px}.endpoint code{display:block;font-size:15px;color:#e0f5ff}.pair small{letter-spacing:1px}.pair .endpoint{background:#0a1c2c;padding:14px;border-radius:7px}.pair p{font-size:14px}@media(max-width:700px){.pair{grid-template-columns:1fr}}@media print{.pair .endpoint{background:white}.pair small,.endpoint code{color:black}}
+body{background:#091421;color:#e6edf8;font:15px/1.55 system-ui;margin:24px auto;padding:0 3%}header{border-bottom:1px solid #29415a;padding-bottom:18px}header b{font-size:21px;letter-spacing:4px}h1{font-size:clamp(27px,4vw,42px);margin-top:20px}article,details,.panel{border:1px solid #293d54;background:#101f32;border-radius:15px}.overview,.split{display:grid;grid-template-columns:1fr 1.2fr;gap:16px;align-items:stretch}.overview{margin-top:20px}.panel{padding:20px;min-width:0}.split{align-items:center;margin:18px 0}#ring{border-radius:50%;aspect-ratio:1;display:grid;place-items:center;width:min(100%,184px);margin:auto}#ring div{width:80%;aspect-ratio:1;background:#101f32;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#acc2da}#total{font-size:clamp(19px,2.2vw,32px);color:white}#stats{display:grid;gap:2px}#stats button,.meter{display:flex;background:transparent;justify-content:space-between;padding:5px 8px;text-align:left;font-size:14px}#stats strong{font-size:15px}.meter{display:block;width:100%;color:#dceafa;margin-top:6px}.meter span{display:flex;overflow:hidden;background:#30455e;height:7px;border-radius:5px;margin-top:5px}#stats button:hover,.meter:hover{background:#253950}#bar{display:none}#criteria{display:flex;flex-wrap:wrap;gap:16px}input{accent-color:#46cbb1}button{font-weight:550}#focus{color:#f6c88c}#pager{margin:12px}#rows h3{font-size:17px}.action{border-radius:10px;padding:12px;background:#16363c;color:#b8f5e3}#paper{display:none}#rows .Partial{border-left-color:#b2a6fe}#diff{font-size:13px}#score{font-size:14px}button:focus-visible{outline:3px solid #f4bc75}
+@media(max-width:850px){.overview{grid-template-columns:1fr}.split{grid-template-columns:1fr 1.2fr}}
+@media print{@page{size:A4;margin:13mm}body{background:white;color:#15273c;padding:0;font-size:11px}body>p,body>h1,.overview,#score,#report>p{display:none}#paper{display:block;white-space:pre-wrap;border-bottom:2px solid #137063;padding:8px 0}#rows article{border:1px solid #bdced6;background:white;break-inside:avoid}#rows .pair p,#rows p,#rows code,#rows small,.action{font-size:11px;color:#162c44;background:white}#rows h3{font-size:14px}.pair{display:grid;grid-template-columns:1fr 1fr}#rows .endpoint{background:white}}
+body{max-width:1020px;margin:30px auto}#brief{font-size:18px;font-weight:600;margin:24px 0 14px}.tools{margin-bottom:18px}#rows article{padding:18px 22px;margin-bottom:13px}#rows details{padding:0;border:0;margin-bottom:0}#rows details summary{font-size:13px}#rows h3{font-size:16px}#rows .topline,.traffic{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.traffic{padding:14px 0}.traffic>div{flex:1;min-width:230px}.traffic code{display:block;font-size:15px;color:#e1effc}.traffic small{letter-spacing:.4px;color:#a7bcd1}.topline b{letter-spacing:.3px}.topline span{font-size:14px}#advanced{background:transparent}#pager[hidden],#report[hidden],#extra[hidden],select[hidden]{display:none}#rows .Clear{border-color:#516980}#download{background:#2a4258}#rows article p{margin-bottom:10px}@media print{#rows .traffic code,.topline b{color:black}#advanced{display:none}} #overview{display:grid;grid-template-columns:1fr 164px 1.45fr;gap:28px;padding:22px 26px;background:#101f32;border:1px solid #2b4159;border-radius:16px;margin:18px 0 20px;align-items:center}
+#overview #brief{font:700 38px/1.2 system-ui;letter-spacing:-1px;margin:9px 0 4px;display:block}
+#scopeLabel{letter-spacing:1px;overflow-wrap:anywhere}#ratio{color:#c4d5e5;font-size:14px}
+#pie{width:164px;height:164px;border-radius:50%;outline:3px solid #091421;justify-self:center;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+#legend{display:grid;gap:1px}#legend button{display:grid;grid-template-columns:10px 1fr auto 58px;align-items:center;text-align:left;gap:10px;font-size:14px;font-weight:500;color:#e0edf8;background:none;padding:4px 9px;font-variant-numeric:tabular-nums}
+#legend button:hover,#legend button.chosen{background:#233e56}#legend button.chosen{outline:1px solid #4c738e}#legend i{height:10px;width:10px;border-radius:3px;print-color-adjust:exact}#legend em{font-style:normal;text-align:right;color:#b2cadd}#legend b{letter-spacing:0;color:inherit}
+@media(max-width:830px){#overview{grid-template-columns:1fr 1.65fr;gap:12px}.intro{grid-column:1/-1}#overview #brief{font-size:28px}#pie{width:135px;height:135px}}
+@media(max-width:580px){#overview{grid-template-columns:1fr;padding:14px}.intro{text-align:center}}
+@media print{#overview{break-inside:avoid;background:white;grid-template-columns:1fr 130px 1.6fr;gap:10px;padding:10px}#legend button,#legend em,#ratio,#scopeLabel{color:black}#pie{width:120px;height:120px}#legend button{font-size:10px}#legend i{-webkit-print-color-adjust:exact}}
+</style>
+<header><b>◈ KAVACH</b><small>OFFLINE · SIMPLE VIEW · 0.7</small></header>
+<h1>FortiGate policy review</h1>
+<p>Import a sanitized configuration. Your file stays in this browser.</p><nav><button id=pick>Import FortiGate file</button><input hidden id=file type=file accept=".conf,.txt,.cfg"><button id=example>Run demo</button></nav>
+<p id=message role=status></p>
+<div id=err role=alert></div>
+<div id=report>
+<section id=overview aria-label="Policy audit overview">
+<div class=intro><small id=scopeLabel>POLICY AUDIT</small><strong id=brief></strong><div id=ratio></div></div>
+<div id=pie role=img aria-label="Policy status distribution, with counts in the adjacent legend"></div>
+<div id=legend aria-label="Filter by status"></div></section><nav class=tools><select id=view aria-label="Policy view"><option>Needs attention</option><option>All policies</option><option>Critical</option><option>High</option><option>Review</option><option>Incomplete</option><option>No primary finding</option><option>Disabled</option><option>Zero hits</option><option>Merge candidates</option><option>Unknown hits</option></select><select id=vd aria-label="VDOM"></select><input type=search id=q placeholder="ID, IP, object or port" aria-label="Search"><button id=linkhits>Import hits CSV</button><button id=download>Export Excel</button></nav>
+<p id=hitnote style="font-size:13px"></p><div id=paper></div>
+<nav id=pager><button id=prev>←</button><span id=count></span><button id=next>→</button></nav>
+<div id=rows></div></div><details id=advanced><summary>Advanced tools</summary><button id=sample>Download sample</button><details id=edit><summary>Alternative input · CSV format</summary>
+<p>Keep the header. Use unique rule IDs, IPv4 CIDRs on network boundaries or any, TCP/UDP/any, one destination port (1–65535) or any, allow/deny and a nonnegative hit count or ? for unknown. Up to 500 lines of data. No quoted fields. Use sanitized examples only.</p>
+<textarea id=input aria-label="Ordered firewall rules" spellcheck=false>id,source,destination,protocol,port,action,hits
+WEB,10.1.0.0/16,10.2.0.8/32,tcp,443,allow,135
+COPY,10.1.0.0/16,10.2.0.8/32,tcp,443,allow,0
+BLOCK,10.1.2.0/24,10.2.0.8/32,tcp,443,deny,0
+DNS,10.1.0.0/16,10.2.0.53/32,udp,53,allow,0
+OPEN,any,any,any,any,allow,321</textarea>
+<nav><button id=run>Analyze rules</button><button id=reset>Restore demo</button></nav></details>
+<div id=extra hidden><p>Advanced filters also apply to the list above. Choose All policies to inspect every match.</p><select id=filter aria-label="Priority"><option>All policies</option><option>Critical</option><option>High</option><option>Review</option><option>Clear</option><option>Partial</option><option>Disabled</option><option>Unresolved</option><option>Unsupported</option><option>Control checks</option><option>Selected control gaps</option></select><div class=overview>
+<div class=panel><small>POLICY DISTRIBUTION</small><div class=split><div id=ring><div><strong id=total></strong>policies</div></div><div id=stats></div></div><div id=bar></div></div>
+<div class=panel><small>CONTROL REVIEW · ENABLED ACCEPT POLICIES</small><div id=meters></div></div>
+</div>
+<p id=score></p>
+<details><summary>Customize control checks</summary><p>Choose which advisory checks to include in the control chart, policy action plans and Excel control summary. Match priority, review index and raw evidence stay independent. Unknown means the export does not establish the effective setting. These are local review criteria, not certification results.</p><div id=criteria></div></details>
+<nav><span id=focus></span><button id=clear>Reset filters</button></nav>
+
+<details><summary id=opTitle>Advanced review</summary>
+<p>Inventory and review items for the selected VDOM. Only the category below filters this list. Inventory records are not violations. WAN checks use explicit interface roles or any source interface. Global settings and central NAT are outside this review.</p>
+<nav><select id=kind aria-label="Advanced category"><option>All categories</option><option>Duplicate objects</option><option>Consolidation</option><option>Protocol review</option><option>Ingress review</option><option>Management</option><option>VIP inventory</option><option>VIP reference</option><option>Policy NAT</option><option>One-time schedule</option><option>Past end</option><option>Policy expiry</option><option>Zero hits</option><option>Activity</option></select><label>Firewall local time <input type=datetime-local id=clock></label></nav>
+<p>Enter the appliance time to check one-time schedule end dates. To add optional counters, choose a CSV with header vdom,id,hits,last_used. Use YYYY-MM-DD or ? for unknown. New data replaces previous counters.</p>
+<input type=file id=usage accept=".csv" aria-label="Activity CSV"><span id=usageMsg></span><p id=opText></p><div id=opRows style="max-height:340px;overflow:auto"></div></details>
+<details><summary id=un></summary><p>These objects have no reference from imported IPv4 policies, including disabled policies. Other features may use them. Check references on the appliance before considering removal.</p><pre id=objects></pre></details>
+<details><summary>Compare with an earlier FortiGate export</summary><p>Load the older file here. Comparison uses VDOM and policy ID, modeled fields, resolved address values and position. Resolved service ranges are included where available. An ID reused for a new rule appears as changed. Partial rules have incomplete comparison data.</p><input id=old type=file accept=".txt,.cfg,.conf"><pre id=diff></pre></details>
+<nav><button id=xlsx>Excel workbook</button><button id=json>Full JSON</button><button id=excel>CSV</button><button id=pdf>Print / PDF</button></nav>
+<p>JSON includes all domains. Excel, CSV and print use the current policy filters. Changes cover all VDOMs. The Advanced Excel sheet follows its own category filter. For large reports use Excel or CSV.</p>
+</div>
+<details><summary>Methods, limits and scoring</summary><p id=scope>Merge suggestions are adjacent, disjoint TCP, UDP or SCTP service pairs with matching policy settings except names, IDs, comments and services. Source port restrictions, dynamic addresses and partial matches are excluded. No policies are modified. Counters need a matching VDOM and policy ID. A zero count alone does not establish that a rule is unused. Windows use firewall local time. Mixed one-time and recurring windows require manual review. Temporary auto IDs are source line labels for edit 0. Missing schedules remain incomplete. Address exclusions and negation support static IPv4 only. Addresses show configured policy matches before any translation. FQDN names have no fixed IP in the export. Match coverage counts enabled policies that completed the supported match checks. Partial policies retain parsed fields and advisory checks but do not participate in overlap comparisons. Line numbers count the original file including comments and blank lines. Single and repeated config vdom blocks, up to 20,000 IPv4 policies total and 32 MB. Use plaintext FortiOS CLI configuration with edit, set and next syntax. Scope includes literal interfaces, explicit always, weekly and one-time schedules, static subnet and range objects, exact FQDN names, nested groups and TCP/UDP/SCTP source and destination ranges and ICMP types/codes. No DNS queries. Built-in defaults when absent are ALL, HTTP, HTTPS, SSH, TCP RDP, DNS, ALL_TCP, ALL_UDP, PING and ALL_ICMP. Omitted action defaults to deny. Conflicts use one earlier covering rule in file order. Partial overlap is a sample within matching source interface buckets. No combined coverage, VIPs, routing or effective NAT simulation. Match duplicates may differ in inspection or logging. Unsupported fields, identities, schedules, expansion or comparison limits can cause partial rows. Partial results may affect downstream results. Clear refers only to match checks. Check inspection and logging separately. Hits are unavailable from FortiGate configuration. In JSON, resolved fields are source interface, destination interface, source, destination and service. IPv4 interval ends are exclusive.</p><p>Review index = 100 minus average penalty across analyzed enabled policies. Critical 100, High 70, Review 35, Clear 0, plus 10 for any advisory, capped at 100 per policy. Partial and disabled rows excluded. This heuristic does not measure actual security. Critical indicates an unrestricted address and service allow on the specified interfaces. CSV follows the earlier simplified model.</p></details>
+</details><script>
+if(typeof Element!=="undefined"&&!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...nodes){this.textContent="";this.append(...nodes)}
+const $=id=>document.getElementById(id),demo=$('input').value
+let data=[]
+function net(v){
+ if(v==='any')return [0,2**32]
+ if(!/^([0-9]{1,3}\.){3}[0-9]{1,3}\/[0-9]{1,2}$/.test(v))throw Error('Expected IPv4 CIDR or any')
+ let [ip,p]=v.split('/'),a=ip.split('.'),size=2**(32-p),n=a.reduce((x,y)=>x*256+Number(y),0)
+ if(a.some(x=>+x>255||String(+x)!==x)||+p>32||n%size)throw Error('Invalid IPv4 network or host bits set')
+ return [n,n+size]
+}
+function covers(a,b){return a.n.every(([l,h],i)=>l<=b.n[i][0]&&h>=b.n[i][1])&&a.s.every((v,i)=>v==='any'||v===b.s[i])}
+function analyze(raw){
+ let lines=raw.trim().split(/\r?\n/),seen=new Set(),list=[]
+ if(lines.shift()!==demo.split('\n')[0]||!lines.length||lines.length>500)throw Error('Check the header and supply 1–500 rules.')
+ lines.forEach((line,i)=>{
+ try{
+ let f=line.split(',').map(x=>x.trim()),[id,...rest]=f,[src,dst,pr,pt,action,hits]=rest.map(x=>x.toLowerCase())
+ if(f.length!==7||!/^\w[\w.-]{0,49}$/.test(id)||seen.has(id))throw Error('Check column count or unique rule ID')
+ seen.add(id)
+ if(!['any','tcp','udp'].includes(pr)||!(pt==='any'||(pr!=='any'&&/^[1-9]\d{0,4}$/.test(pt)&&+pt<=65535))||!['allow','deny'].includes(action)||!/^([0-9]+|\?)$/.test(hits))throw Error('Check protocol, port, action or hits. Any protocol requires any port.')
+ if(hits!=='?'&&!Number.isSafeInteger(+hits))throw Error('Invalid hit count')
+ let r={id,line,hits:hits==='?'?null:+hits,n:[net(src),net(dst)],s:[pr,pt],action,notes:[],priority:'Clear'},a=list.find(x=>covers(x,r))
+ function flag(t,high=false){r.notes.push(t);if(high)r.priority='High';else if(r.priority==='Clear')r.priority='Review'}
+ if(a){let conflict=a.action!==action;flag((conflict?'Conflicting shadow':covers(r,a)?'Duplicate':'Redundant')+' — fully covered by '+a.id+'. Verify order and intended access.',conflict)}
+ if(action==='allow'&&r.n[0][1]===2**32&&r.n[0][0]===0)flag('Unrestricted source. Confirm required clients and services.',r.n[1][1]-r.n[1][0]===2**32||pt==='any')
+ if(+hits===0)flag('Zero hits. Check the observation period and counter resets.')
+ list.push(r)
+ }catch(e){throw Error('Line '+(i+2)+' — '+e.message)}
+ });return list
+}
+function ip(n){return [24,16,8,0].map(k=>(n>>>k)&255).join('.')}
+function describe([lo,end]){
+ if(typeof lo==='string')return lo+' (FQDN, no static IP)'
+ let count=end-lo,log=Math.log2(count)
+ if(count===2**32)return '0.0.0.0/0 (all IPv4)'
+ if(count===1)return ip(lo)+'/32'
+ let range=ip(lo)+' – '+ip(end-1)
+ return Number.isInteger(log)&&lo%count===0?ip(lo)+'/'+(32-log)+' ('+range+')':range
+}
+function details(r){
+ if(!r.source){
+  let fields=r.line.split(',').map(x=>x.trim())
+  r.source={objects:[fields[1]],interfaces:[],values:[describe(r.n[0])]}
+  r.destination={objects:[fields[2]],interfaces:[],values:[describe(r.n[1])]}
+  r.service=fields[3]+'/'+fields[4]
+ }
+ r.portText=(r.resolved?.[4]||[]).map(portLabel).join(', ')
+ r.scheduleText=r.window?.label||r.settings?.schedule?.join()||'Unknown'
+ r.findings=[];r.advisories=[...r.checks]
+ for(let n of r.notes){
+  let m=n.match(/^(.*?\.) (Compare |Confirm |Check |Verify |Review )(.*)$/)
+  if(m){r.findings.push(m[1]);r.advisories.push(m[2]+m[3])}
+  else r.findings.push(n)
+ }
+ for(let x of r.issues||[]){
+  r.findings.push(x.kind+' · Line '+x.line+' · '+x.field+' · '+x.detail)
+  r.advisories.push(x.fix)
+ }
+ if(r.priority==='Critical')r.advisories.push('Confirm whether all destinations and services are required on this interface pair. Review narrower alternatives with the application owner.')
+ if(r.related)r.advisories.push('Check policy '+r.related+' first and verify the intended action for this traffic.')
+ r.advisories=[...new Set(r.advisories)]
+ return r
+}
+function endpoint(e,title){
+ let box=el('div','');box.className='endpoint'
+ box.append(el('small',title+' IP'),el('p',[e.interfaces.join(', '),e.objects.join(', ')].filter(Boolean).join(' / ')||'Not specified'))
+ for(let v of e.values)box.append(el('code',v))
+ return box
+}
+function groupBox(title,items,fallback){
+ let box=el('div','');box.append(el('small',title))
+ for(let t of items.length?items:[fallback])box.append(el('p',t))
+ return box
+}
+
+function minutes(v){
+ if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(v))throw Error('Invalid schedule time')
+ return Number(v.slice(0,2))*60+Number(v.slice(3))
+}
+function stamp(v){
+ let [time,date,...rest]=v||[]
+ if(rest.length||!/^\d{4}[-/]\d\d[-/]\d\d$/.test(date))throw Error('Missing or invalid calendar date')
+ let day=date.split('/').join('-'),ms=Date.parse(day)
+ if(!Number.isFinite(ms)||new Date(ms).toISOString().slice(0,10)!==day)throw Error('Invalid calendar date')
+ return ms/60000+minutes(time)
+}
+function windowFor(name,db){
+ if(!name)throw Error('Schedule missing from export')
+ if(name==='always')return {type:'always',label:name}
+ let week=db.get('firewall schedule recurring').get(name),once=db.get('firewall schedule onetime').get(name)
+ if(!week&&!once||week&&once)throw Error('Unresolved or ambiguous schedule '+name)
+ let f=(week||once).f
+ if((week||once).nested||Object.keys(f).some(k=>!['color','start','end','day','expiration-days','uuid','comment'].includes(k)))throw Error('Unsupported time conditions')
+ let label=name+' · '+(f.day||[]).join(' ')+' '+(f.start||[]).join(' ')+' – '+(f.end||[]).join(' ')
+ if(once){
+  let a=stamp(f.start),b=stamp(f.end)
+  if(a>=b)throw Error('Check one-time start and end')
+  return {type:'once',ranges:[[a,b]],label}
+ }
+ let a=minutes(f.start?.join()),b=minutes(f.end?.join())
+ if(!f.day?.length||a===b)throw Error('Ambiguous recurring window')
+ let days=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'],ranges=[]
+ for(let key of f.day.includes('all')?days:f.day){
+  let day=days.indexOf(key.toLowerCase())
+  if(day<0)throw Error('Unknown weekday')
+  let start=day*1440+a,end=day*1440+b+(b<a?1440:0)
+  ranges.push([start,Math.min(end,10080)])
+  if(end>10080)ranges.push([0,end-10080])
+ }
+ return {type:'weekly',ranges:ranges.filter(x=>x[0]<x[1]),label}
+}
+function timeTest(a,b,overlap=false){
+ if(a.type==='always')return true
+ if(b.type==='always')return overlap
+ if(a.type!==b.type)return false
+ if(overlap)return b.ranges.some(([l,h])=>a.ranges.some(([x,y])=>x<h&&l<y))
+ return b.ranges.every(([l,h])=>a.ranges.some(([x,y])=>x<=l&&h<=y))
+}
+function portPair(token){
+ function span(s){
+  if(!/^\d{1,5}(-\d{1,5})?$/.test(s))throw Error('Invalid service port')
+  let [a,b=a]=s.split('-').map(Number)
+  if(a>b||b>65535)throw Error('Invalid service range')
+  return [a,b]
+ }
+ let [dst,src,...rest]=token.split(':')
+ if(rest.length)throw Error('Invalid port pair')
+ return [...span(dst),...span(src===undefined?'0-65535':src)]
+}
+function portLabel([p,a,b,c=0,d=65535]){
+ let range=(x,y)=>x===y?x:x+'–'+y
+ if(p==='*')return 'All protocols'
+ if(p==='icmp')return 'ICMP type '+range(a,b)+' / code '+range(c,d)
+ return p.toUpperCase()+' '+range(a,b)+(c===0&&d===65535?'':' from '+range(c,d))
+}
+
+function hitCount(r){return r.usage?.hits??r.hits??'Unknown'}
+function lastSeen(r){let d=r.usage?.last;return !d||d==='?'?'Unknown':d}
+function destPorts(r){
+ if(r.s)return r.s[0].toUpperCase()+' '+r.s[1]
+ if(r.line.includes(' · EXCEPT service '))return 'Negated service — verify'
+ let v=r.resolved?.[4]
+ if(!v?.length)return 'Unknown'
+ return [...new Set(v.map(([p,l,h])=>p==='*'?'Any':p==='icmp'?'ICMP (no ports)':p.toUpperCase()+' '+(l===h?l:l+'–'+h)))].join(', ')
+}
+function findMerges(rules,policies){
+ let prev=null
+ for(let r of rules){
+  let fields=policies.get(r.id).f,ports=r.resolved?.[4]
+  if(r.priority!=='Clear'||r.related||r.action!=='accept'||!ports?.length||r.id.startsWith('auto-')||
+   r.checks.some(x=>x.startsWith('Partial overlap'))||r.resolved.slice(2,4).some(a=>a.some(v=>typeof v[0]!=='number'))||
+   !ports.every(([p,l,h,a=0,b=65535])=>['tcp','udp','sctp'].includes(p)&&l>=1&&h<=65535&&a===0&&b===65535)){
+   prev=null;continue
+  }
+  let key=JSON.stringify(Object.keys(fields).filter(k=>!['name','uuid','comments','service'].includes(k)).sort().map(k=>[k,[...fields[k]].sort()]))
+  if(prev&&prev.key===key&&prev.ports.every(([p,l,h])=>ports.every(([q,x,y])=>p!==q||h<x||y<l))){
+   for(let [a,b] of [[prev.r,r],[r,prev.r]]){
+    a.mergeWith=b.id
+    a.mergePorts=[destPorts(prev.r),destPorts(r)].join(', ')
+    a.mergeServices=[prev.r.service,r.service].join(' + ')
+   }
+   prev=null
+  }else prev={key,r,ports}
+ }
+}
+
+function domain(raw,vd,loc){
+ const db=new Map(),stack=[],fail=m=>{throw Error(m)}
+ const sections=['firewall address','firewall addrgrp','firewall service custom','firewall service group','firewall policy','firewall vip','firewall schedule onetime','system interface','firewall schedule recurring']
+ for(let k of sections)db.set(k,new Map())
+ if(raw.length>32000000)fail('Maximum size is 32 MB.')
+ let row=0
+ for(let line of raw.split(/\r?\n/)){
+  row++;line=line.trim()
+  if(!line||line.startsWith('#'))continue
+  let bad=()=>fail('Unsupported or incomplete configuration near line '+loc[row-1]+'. Use a single sanitized VDOM export.')
+  let top=stack[stack.length-1]
+  if(line.startsWith('config ')){
+   let name=line.slice(7).trim()
+   if(name==='vdom'||name==='global')bad()
+   if(top?.entry)top.entry.nested=true
+   stack.push({name,table:stack.length?null:db.get(name)})
+  }else if(line==='end'){
+   if(!top||top.entry)bad()
+   stack.pop()
+  }else if(top?.table){
+   if(line.includes('\\')||line.includes("'")||!/^(?:"[^"]*"|[^"\s]+)(?:\s+(?:"[^"]*"|[^"\s]+))*$/.test(line))bad()
+   let [cmd,key,...vals]=line.match(/"[^"]*"|[^\s"]+/g).map(x=>x.replace(/^"|"$/g,''))
+   const table=top.table,policy=top.name==='firewall policy',num=loc[row-1]
+   if(cmd==='edit'&&key&&!vals.length&&!top.entry){
+    if(policy&&!/^\d+$/.test(key))fail('Line '+num+' — invalid numeric policy ID.')
+    if(policy&&key==='0')key='auto-'+num
+    if(policy&&!/^(?:[1-9]\d*|auto-\d+)$/.test(key))bad()
+    top.entry=table.get(key)||{start:num,at:Object.create(null),id:key,f:Object.create(null)}
+    table.set(key,top.entry)
+   }else if(cmd==='next'&&top.entry)top.entry=null
+   else if(top.entry&&key&&['set','append','unset','unselect'].includes(cmd)){
+    let e=top.entry,prev=e.f[key]||[]
+    if(cmd==='unset'&&!vals.length)delete e.f[key]
+    else if(!vals.length)bad()
+    else if(cmd==='set')e.f[key]=vals
+    else if(cmd==='append')e.f[key]=[...new Set([...prev,...vals])]
+    else if(cmd==='unselect')e.f[key]=prev.filter(x=>!vals.includes(x))
+    else bad()
+    e.at[key]=num
+   }else if(!top.entry&&policy&&['move','delete','clone'].includes(cmd)){
+    let [op,dst]=vals
+    let invalid=()=>fail('Line '+num+' — invalid '+cmd+' operation. Check policy IDs and command order.')
+    if(!table.has(key))invalid()
+    if(cmd==='delete'&&!vals.length)table.delete(key)
+    else if(cmd==='clone'&&op==='to'&&vals.length===2&&/^[1-9]\d*$/.test(dst)&&!table.has(dst)){
+     let x=table.get(key)
+     table.set(dst,{...x,start:num,id:dst,at:Object.assign(Object.create(null),x.at),f:Object.assign(Object.create(null),x.f)})
+    }else if(cmd==='move'&&vals.length===2&&['before','after'].includes(op)&&table.has(dst)&&key!==dst){
+     let x=table.get(key);table.delete(key)
+     let entries=Array.from(table)
+     entries.splice(entries.findIndex(a=>a[0]===dst)+(op==='after'?1:0),0,[key,x])
+     table.clear();for(let [k,v] of entries)table.set(k,v)
+    }else invalid()
+   }else bad()
+  }else if(!top)bad()
+ }
+ if(stack.length)fail('Incomplete configuration. Check end and next statements.')
+ let [addresses,groups,services,sg,policies]=sections.map(k=>db.get(k))
+ if(!policies.size||policies.size>20000)fail('Expected 1–20,000 entries in config firewall policy. Use a plaintext export.')
+ let defaults=new Map([['ALL',['*',0,65535]],['HTTPS',['tcp',443,443]],['HTTP',['tcp',80,80]],['SSH',['tcp',22,22]],['RDP',['tcp',3389,3389]]])
+ let result=[],idx=new Map(),work=0,used=[new Set(),new Set()]
+ function mark(n,t){
+  if(used[t].has(n))return
+  let todo=[n]
+  while(todo.length){let x=todo.pop();if(used[t].has(x))continue;used[t].add(x);for(let m of (t?sg:groups).get(x)?.f.member||[])todo.push(m)}
+ }
+ const allowed='name uuid comments srcintf dstintf srcaddr dstaddr service schedule action status nat utm-status logtraffic logtraffic-start inspection-mode profile-type profile-group av-profile webfilter-profile dnsfilter-profile ips-sensor application-list ssl-ssh-profile file-filter-profile emailfilter-profile'.split(' ')
+ for(let {id,f,nested,start,at} of policies.values()){
+  if(!/^(auto-)?\d+$/.test(id))fail('Unexpected policy ID.')
+  let get=k=>f[k]?.join(', '),action=get('action')||'deny',notes=[],profiles=Object.fromEntries(Object.entries(f).filter(([k])=>allowed.includes(k)&&/profile|sensor|application-list|utm-status/.test(k)))
+  let r={id,policyLine:start,issues:[],name:get('name'),action,profiles,nat:get('nat')||'unspecified',hits:null,notes,priority:'Clear',
+   line:[get('name'),(get('srcintf')||'?')+' / '+(get('srcaddr')||'?')+' → '+(get('dstintf')||'?')+' / '+(get('dstaddr')||'?'),get('service'),action,'NAT '+(get('nat')||'unspecified'),...Object.entries(profiles).map(([k,v])=>k+' '+v)].filter(Boolean).join(' · ')}
+  for(let k of ['srcaddr','dstaddr','service'])if(get(k+'-negate')==='enable')r.line+=' · EXCEPT '+k+' '+get(k)
+  result.push(r)
+  r.vd=vd;r.order=result.length;r.logging=get('logtraffic')||'unspecified';r.checks=[]
+  if(id.startsWith('auto-'))r.checks.push('Temporary label from edit 0 at line '+start+'. Verify the assigned device ID.')
+  for(let n of [...f.srcaddr||[],...f.dstaddr||[]])mark(n,0)
+  for(let n of f.service||[])mark(n,1)
+  let disabled=get('status')==='disable'
+  r.source={interfaces:f.srcintf||[],objects:f.srcaddr||[],values:[]}
+  r.destination={interfaces:f.dstintf||[],objects:f.dstaddr||[],values:[]}
+  r.settings=Object.fromEntries(['status','schedule','utm-status','inspection-mode','profile-type','logtraffic-start'].filter(k=>f[k]).map(k=>[k,f[k]]))
+  r.service=(get('service-negate')==='enable'?'EXCEPT ':'')+(get('service')||'Unknown')
+  try{
+   if(!disabled&&action==='accept'){
+    if(r.logging!=='all')r.checks.push('Confirm logging requirements. Traffic logging is '+r.logging+'.')
+    if(f['profile-group'])r.checks.push('Verify IPS and antivirus in the referenced profile group.')
+    else if(get('utm-status')!=='enable')r.checks.push('Verify inspection requirements. UTM is off or not explicit.')
+    else for(let key of ['ips-sensor','av-profile'])if(!f[key])r.checks.push('Check whether '+key+' is required. No direct assignment.')
+   }
+   let budget=300
+   function subtract(base,cuts){
+    if([...base,...cuts].some(x=>typeof x[0]!=='number'))fail('Cannot subtract dynamic address members')
+    for(let [a,b] of cuts){
+     base=base.flatMap(([l,h])=>h<=a||l>=b?[[l,h]]:[...(l<a?[[l,a]]:[]),...(b<h?[[b,h]]:[])])
+     if(base.length>300)fail('Exclusion limit')
+    }
+    if(!base.length)fail('Empty address set')
+    return base
+   }
+   let target,hidden=0
+   function expand(name,svc,path=[]){
+    let values=resolve(name,svc,path)
+    if(!svc&&!hidden&&target&&(!groups.has(name)||groups.get(name).f.exclude?.[0]==='enable')&&target.values.length<100)for(let v of values)target.values.push((path.length?name+' · ':'')+describe(v))
+    return values
+   }
+   function resolve(name,svc,path=[]){
+    if(--budget<0||path.length>15||path.includes(name))fail('Group cycle or expansion limit')
+    let obj=(svc?services:addresses).get(name),group=(svc?sg:groups).get(name)
+    if(group){
+     if(obj||group.nested||!group.f.member)fail('Unsupported group')
+     let gf=group.f
+     if(!gf.exclude&&!gf['exclude-member']||gf.exclude?.join()==='disable')return gf.member.flatMap(m=>expand(m,svc,[...path,name]))
+     if(svc||gf.exclude?.join()!=='enable'||!gf['exclude-member'])fail('Unsupported exclusion')
+     hidden++
+     try{return subtract(gf.member.flatMap(m=>expand(m,false,[...path,name])),gf['exclude-member'].flatMap(m=>expand(m,false,[...path,name])))}finally{hidden--}
+    }
+    if(!obj){
+     if(!svc&&name==='all')return [net('any')]
+     if(svc&&name==='PING')return [['icmp',8,8,0,0]]
+     if(svc&&name==='ALL_ICMP')return [['icmp',0,255,0,255]]
+     if(svc&&name==='DNS')return [['udp',53,53],['tcp',53,53]]
+     if(svc&&['ALL_TCP','ALL_UDP'].includes(name))return [[name.slice(4).toLowerCase(),1,65535]]
+     if(svc&&defaults.has(name))return [defaults.get(name)]
+     let err=Error(name)
+     err.missing=true
+     if(path.length)err.line=(svc?sg:groups).get(path[path.length-1])?.at.member
+     throw err
+    }
+    let a=obj.f
+    if(obj.nested)fail('Nested object')
+    if(!svc){
+     if(name==='all'&&!Object.keys(a).length)return [net('any')]
+     if((!a.type||a.type.join()==='ipmask')&&!a['associated-interface']&&a.subnet?.length===1&&a.subnet[0].includes('/'))return [net(a.subnet[0])]
+     if(a['associated-interface'])fail('Interface-bound object')
+     if(a.type?.join()==='iprange'){
+      let l=net(a['start-ip']?.join()+'/32')[0],h=net(a['end-ip']?.join()+'/32')[1]
+      if(l>=h)fail('Invalid range')
+      return [[l,h]]
+     }
+     if(a.type?.join()==='fqdn'&&a.fqdn?.length===1){
+      let host=a.fqdn[0].toLowerCase()
+      if(!/^[a-z0-9.-]+$/.test(host))fail('Dynamic or wildcard FQDN')
+      if(!r.checks.includes('FQDN compared by name only. DNS addresses can change.'))r.checks.push('FQDN compared by name only. DNS addresses can change.')
+      return [[host,host]]
+     }
+     if(a.type&&a.type.join()!=='ipmask'||a.subnet?.length!==2||a['associated-interface'])fail('Unsupported address '+name)
+     let [ip,mask]=a.subnet,bits=net(mask+'/32')[0].toString(2).padStart(32,'0')
+     if(!/^1*0*$/.test(bits))fail('Invalid mask')
+     return [net(ip+'/'+bits.split('0')[0].length)]
+    }
+    let keys=['protocol','comment','category','color','uuid','visibility','helper','tcp-portrange','udp-portrange','sctp-portrange','icmptype','icmpcode','protocol-number']
+    if(Object.keys(a).some(k=>!keys.includes(k)))fail('Unsupported service setting in '+name)
+    let protocol=a.protocol?.join()||'TCP/UDP/SCTP'
+    if(protocol==='ICMP'){
+     let part=k=>{
+      if(!a[k])return [0,255]
+      let n=a[k].join()
+      if(!/^\d{1,3}$/.test(n)||+n>255)fail('Invalid ICMP selector')
+      return [+n,+n]
+     }
+     return [['icmp',...part('icmptype'),...part('icmpcode')]]
+    }
+    if(protocol==='IP'&&(!a['protocol-number']||a['protocol-number'].join()==='0'))return [['*',0,65535]]
+    if(protocol!=='TCP/UDP/SCTP')fail('Unsupported service protocol '+protocol)
+    let ports=['tcp','udp','sctp'].flatMap(proto=>(a[proto+'-portrange']||[]).flatMap(v=>v.trim().split(/\s+/).map(token=>[proto,...portPair(token)])))
+    if(!ports.length)fail('No port definition for '+name)
+    return ports
+
+   }
+   let unknown=Object.keys(f).filter(k=>!allowed.includes(k)&&!(['srcaddr-negate','dstaddr-negate'].includes(k)&&['enable','disable'].includes(get(k))))
+   function issue(kind,field,detail,fix,line){
+    r.issues.push({kind,field,detail,fix,line:line||at[field]||start})
+   }
+   let advice='Check the original configuration and review this condition manually.'
+   if(nested)issue('Unsupported','policy','Nested block',advice)
+   for(let k of unknown)issue('Unsupported',k,'Additional policy setting',advice)
+   if(!disabled)try{r.window=windowFor(get('schedule'),db)}catch(e){
+    issue(f.schedule?'Unsupported':'Incomplete','schedule',e.message,'Confirm the actual schedule and include its definition. No always-on access assumed.')
+   }
+   if(!['accept','deny'].includes(action))issue('Unsupported','action',action,advice)
+   if(!disabled&&f.status&&get('status')!=='enable')issue('Unsupported','status',get('status'),advice)
+   let dims=['srcintf','dstintf','srcaddr','dstaddr','service'].map((k,i)=>{
+    target=i===2?r.source:i===3?r.destination:null
+    if(!f[k]?.length||f[k].includes('')){issue('Incomplete',k,'Missing value','Check the full policy export.');return null}
+    let vals=[],failed=false
+    for(let name of f[k]){
+     try{
+      let v=i<2?[name]:expand(name,i===4)
+      if(vals.length+v.length>100){issue('Limit',k,'Expansion too large',advice);return null}
+      vals.push(...v)
+     }catch(e){
+      failed=true
+      if(e.missing)issue('Unresolved',k,['','','Source address','Destination address','Service'][i]+' “'+e.message+'”'+(e.line?' via '+name:''),'Verify the exact name and include the matching '+(i===4?'service or service group':'address or address group')+' definition in this VDOM. Check for omitted built-ins.',e.line)
+      else issue('Unsupported',k,name+' — '+e.message,advice)
+      if(budget<0)break
+     }
+    }
+    if((i===2||i===3)&&get(k+'-negate')==='enable'){
+     target.values=[];target.objects=['EXCEPT '+get(k)]
+     if(!failed)try{vals=subtract([net('any')],vals);target.values=vals.map(describe);r.checks.push('Address negation applied to '+k+'. Displayed ranges are the complement.')}catch(err){issue('Unsupported',k,err.message,advice);failed=true}
+    }
+    return failed?null:vals
+   })
+   r.resolved=dims
+   for(let [i,e] of [[2,r.source],[3,r.destination]])if(!dims[i])e.values.push('Unresolved or incomplete address data')
+   if(disabled){r.issues=r.issues.filter(x=>x.kind!=='Incomplete');r.priority='Disabled';notes.push('Disabled. Excluded from comparisons.');continue}
+   if(r.issues.length){
+    r.priority='Partial'
+    if(action==='accept'&&dims[2]?.some(x=>x[1]-x[0]===2**32))notes.push('Any source on listed interfaces. Confirm the intended clients.')
+    notes.push('Excluded from shadow and duplicate comparisons. Available fields and advisories are retained.')
+    continue
+   }
+   function contains(x,y){return x.every((set,i)=>y[i].every(v=>set.some(u=>{
+    if(++work>16000000)fail('Comparison limit')
+    if(i<2)return u==='any'||u===v
+    if(i<4&&typeof u[0]==='string')return u[0]===v[0]
+    if(i<4&&typeof v[0]==='string')return u[0]===0&&u[1]===2**32
+    if(i<4)return u[0]<=v[0]&&u[1]>=v[1]
+    return (u[0]==='*'||u[0]===v[0])&&u[1]<=v[1]&&u[2]>=v[2]&&(u[3]??0)<=(v[3]??0)&&(u[4]??65535)>=(v[4]??65535)
+   })))}
+   let candidates=new Set()
+   for(let key of [...dims[0],'any'])for(let p of idx.get(key)||[])candidates.add(p)
+   let first,partial
+   function intersects(x,y){return x.every((set,i)=>set.some(u=>y[i].some(v=>{
+    if(++work>16000000)fail('Comparison limit')
+    if(i<2)return u==='any'||v==='any'||u===v
+    if(i===4)return (u[0]==='*'||v[0]==='*'||u[0]===v[0])&&u[1]<=v[2]&&v[1]<=u[2]&&(u[3]??0)<=(v[4]??65535)&&(v[3]??0)<=(u[4]??65535)
+    if(typeof u[0]==='string'||typeof v[0]==='string')return u[0]===v[0]||u[1]-u[0]===2**32||v[1]-v[0]===2**32
+    return u[0]<v[1]&&v[0]<u[1]
+   })))}
+   for(let p of candidates){
+    if(timeTest(p.window,r.window)&&contains(p.dims,dims)){if(!first||first.order>p.order)first=p}
+    else if(p.window.type!==r.window.type&&p.window.type!=='always'&&r.window.type!=='always'&&intersects(p.dims,dims)){
+     let note='Mixed one-time and recurring windows require manual comparison.'
+     if(!r.checks.includes(note))r.checks.push(note)
+    }
+    else if(!partial&&!first&&timeTest(p.window,r.window,true)&&intersects(p.dims,dims))partial=p
+   }
+   if(!first&&partial)r.checks.push('Partial overlap with '+partial.id+'. Check intended precedence and exceptions.')
+   if(first)r.related=first.id
+   if(first){
+    let conflict=first.action!==action
+    notes.push((conflict?'Conflicting shadow':timeTest(r.window,first.window)&&contains(dims,first.dims)?'Duplicate match and action':'Redundant match')+' — covered by earlier policy '+first.id+'. Compare NAT, profiles and logging before any change.')
+    r.priority=conflict?'High':'Review'
+   }
+   if(action==='accept'&&dims[2].some(x=>x[1]-x[0]===2**32)){
+    notes.push('Any source on the listed interface. Confirm required clients and services.')
+    if(dims[3].some(x=>x[1]-x[0]===2**32)||dims[4].some(x=>x[0]==='*'))r.priority='High'
+    else if(r.priority==='Clear')r.priority='Review'
+   }
+   r.resolved=dims;let item={id,action,dims,order:r.order,window:r.window}
+   for(let key of dims[0]){if(!idx.has(key))idx.set(key,[]);idx.get(key).push(item)}
+  }catch(e){r.priority='Partial';r.issues.push({kind:'Limit',field:'policy',line:start,detail:e.message,fix:'Review separately.'})}
+ }
+ let unused=[]
+ for(let [type,table,t] of [['Address',addresses,0],['Address group',groups,0],['Service',services,1],['Service group',sg,1]])for(let key of table.keys())if(!used[t].has(key))unused.push({vd,type,key})
+ let extras=[],wan=new Set(),vips=db.get('firewall vip'),schedules=db.get('firewall schedule onetime')
+ function add(category,ref,line,evidence,next){extras.push({vd,category,ref,line,evidence,next})}
+ for(let [kind,table] of [['Address',addresses],['Service',services],['Address group',groups],['Service group',sg]]){
+  let seen=new Map()
+  for(let item of table.values()){
+   if(item.nested)continue
+   let fields=Object.keys(item.f).filter(k=>!['comment','uuid','color'].includes(k)).sort()
+   if(!fields.length)continue
+   let key=JSON.stringify(fields.map(k=>[k,[...item.f[k]].sort()]))
+   if(seen.has(key))add('Duplicate objects',item.id,item.start,kind+' definition matches '+seen.get(key),'Check references, ownership and purpose before consolidation.')
+   else seen.set(key,item.id)
+  }
+ }
+ for(let {id,f,start} of db.get('system interface').values()){
+  if(f.vdom&&f.vdom[0]!==vd)continue
+  let external=f.role?.includes('wan')
+  if(external)wan.add(id)
+  let admin=(f.allowaccess||[]).filter(x=>['ssh','https','http','telnet','snmp'].includes(x))
+  if(admin.length)add('Management',id,start,(external?'WAN role':'Interface')+' · '+admin.join(', '),'Check local-in policy and trusted hosts. Prefer encrypted management on restricted networks. Reachability is unverified.')
+ }
+ for(let {id,f,start} of vips.values())add('VIP inventory',id,start,(f.extintf||['unspecified']).join()+' · '+(f.extip||['dynamic']).join()+' → '+(f.mappedip||['unspecified']).join()+(f.portforward?.[0]==='enable'?' · ports '+(f.extport||['?']).join()+' → '+(f.mappedport||['?']).join():''),'Verify the mapped destination, port scope and linked policies. A VIP alone does not establish exposure.')
+ let byID=new Map(result.map(r=>[r.id,r]))
+ for(let r of result){
+  let {f,start}=policies.get(r.id)
+  if(r.priority==='Disabled')continue
+  let flag=(category,evidence,next)=>{
+   add(category,r.id,start,evidence,next)
+   r.notes.push(category+' · '+evidence);r.checks.push(next)
+  }
+  if(r.related){
+   let other=byID.get(r.related)
+   if(other?.action===r.action){
+    let same=['nat','logging','profiles','settings'].every(k=>JSON.stringify(r[k])===JSON.stringify(other[k]))
+    flag('Consolidation','Earlier policy '+r.related+' covers this match.',same?'Compare effective behavior, usage and ownership before retiring the later match.':'NAT, logging or profile settings differ. Keep separate pending review.')
+   }
+  }
+  if(r.action!=='accept')continue
+  let vip=(f.dstaddr||[]).filter(x=>vips.has(x))
+  if(vip.length)flag('VIP reference',vip.join(', '),'Verify destination translation manually. VIP policy matching is incomplete.')
+  if(f.nat?.[0]==='enable')add('Policy NAT',r.id,start,'Source NAT enabled · '+(f.poolname||['no named pool shown']).join(', '),'Verify the egress translation and any central NAT settings.')
+  if(f.srcintf?.some(x=>wan.has(x)||x==='any'))flag('Ingress review','Source interface includes WAN role or any.','Verify required sources, destinations and upstream controls. This is not proof of internet reachability.')
+  let ports=r.resolved?.[4]||[]
+  let legacy=[[21,'FTP'],[23,'Telnet'],[80,'HTTP']].filter(([n])=>ports.some(([p,l,h])=>p==='tcp'&&l<=n&&n<=h)).map(([n,v])=>v+' TCP/'+n)
+  if(legacy.length)flag('Protocol review',legacy.join(', ')+' port match','Confirm the actual application and encryption. Prefer protected transport where supported.')
+  let schedule=f.schedule?.[0],entry=schedules.get(schedule)
+  if(entry){
+   let end=entry.f.end?.join(' ')||'unknown'
+   flag('One-time schedule',schedule+' ends '+end,'Check the appliance clock and timezone before retirement.')
+   r.ends=end
+  }
+  if(f['policy-expiry']?.[0]==='enable')flag('Policy expiry',f['policy-expiry-date']?.join(' ')||'Date not supplied','Verify the expiry date in the appliance timezone.')
+ }
+
+ findMerges(result,policies)
+ return {rules:result,unused,extras}
+}
+
+const sampleText="config firewall address\n edit \"Office\"\n set subnet 10.0.0.0 255.255.255.0\n next\n edit \"Server\"\n set subnet 192.0.2.10 255.255.255.255\n next\n edit \"External FQDN\"\n set type fqdn\n set fqdn \"portal.example.invalid\"\n next\nend\nconfig firewall addrgrp\n edit \"Staff\"\n set member \"Office\"\n next\nend\nconfig firewall service custom\n edit \"App\"\n set tcp-portrange 8443-8445\n next\nend\nconfig firewall service group\n edit \"Web\"\n set member \"HTTPS\" \"App\"\n next\nend\nconfig firewall policy\n edit 90\n set name \"Staff access\"\n set srcintf \"LAN\"\n set dstintf \"DMZ\"\n set srcaddr \"Staff\"\n set dstaddr \"Server\"\n set action accept\n set schedule \"always\"\n set service \"Web\"\n set nat enable\n set utm-status enable\n set ips-sensor \"demo-ips\"\n next\n edit 12\n set srcintf \"LAN\"\n set dstintf \"DMZ\"\n set srcaddr \"Office\"\n set dstaddr \"Server\"\n set action deny\n set schedule \"always\"\n set service \"HTTPS\"\n next\n edit 13\n set srcintf \"LAN\"\n set dstintf \"DMZ\"\n set srcaddr \"Staff\"\n set dstaddr \"Server\"\n set action accept\n set schedule \"always\"\n set service \"Web\"\n next\n edit 14\n set status disable\n next\n edit 15\n set srcintf \"WAN\"\n set dstintf \"DMZ\"\n set srcaddr \"all\"\n set dstaddr \"all\"\n set service \"ALL\"\n set schedule \"always\"\n set action accept\n next\n edit 16\n set srcintf \"LAN\"\n set dstintf \"WAN\"\n set srcaddr \"Office\"\n set dstaddr \"External FQDN\"\n set service \"HTTPS\"\n set schedule \"always\"\n set action accept\n next\nend\n"
+function parse(raw){
+ if(!raw.trim()||raw.length>32000000||raw.includes('\0')||raw.includes('�'))throw Error('Choose a plaintext UTF-8 configuration up to 32 MB.')
+ let sourceRow=0,parts=new Map(),depth=0,vd=null,wrapper=false,content=[],multi=false
+ for(let line of raw.split(/\r?\n/)){
+  sourceRow++;let t=line.trim()
+  if(!t||t.startsWith('#'))continue
+  if(/^config /.test(t)){
+   if(!depth&&['config global','config vdom'].includes(t)){multi=true;wrapper=t;depth++;continue}
+   if(depth===0&&multi)throw Error('Mixed global and unwrapped sections. Export each VDOM separately.')
+   depth++
+  }
+  if(depth===1&&wrapper==='config vdom'){
+   if(t.startsWith('edit ')){
+    if(vd)throw Error('Missing VDOM next')
+    vd=t.slice(5).trim().replace(/^"|"$/g,'')
+    if(!vd)throw Error('Missing VDOM name')
+    if(!parts.has(vd))parts.set(vd,[])
+    continue
+   }
+   if(t==='next'){vd=null;continue}
+  }
+  if(t==='end'&&depth===1&&wrapper){if(vd)throw Error('Unclosed VDOM');wrapper=false;depth--;continue}
+  if(wrapper==='config vdom'){if(!vd)throw Error('No VDOM selected in file');parts.get(vd).push([line,sourceRow])}
+  else if(!wrapper)content.push([line,sourceRow])
+  if(t==='end')depth--
+ }
+ if(depth||multi&&content.length)throw Error('Incomplete or mixed VDOM configuration.')
+ if(!multi)parts.set('root',content)
+ let rules=[],unused=[],empty=[],extras=[]
+ for(let [name,lines] of parts){
+  if(!lines.some(([l])=>l.trim()==='config firewall policy')){empty.push(name);continue}
+  let d=domain(lines.map(a=>a[0]).join('\n'),name,lines.map(a=>a[1]))
+  for(let r of d.rules){
+   let x=r.resolved
+   if(r.priority!=='Disabled'&&r.priority!=='Partial'&&r.action==='accept'&&x&&x.slice(2,4).every(set=>set.some(a=>a[1]-a[0]===2**32))&&x[4].some(a=>a[0]==='*'))r.priority='Critical'
+   rules.push(details(r))
+  }
+  unused=unused.concat(d.unused);extras=extras.concat(d.extras)
+ }
+ if(!rules.length||rules.length>20000)throw Error('Expected 1–20,000 policies. Check file type and VDOM structure.')
+ return {rules,unused,empty,extras}
+}
+let db,shown=[],page=0,change=[],version=0
+const levels=['Critical','High','Review','Clear','Partial','Disabled'],colors=['#ff637f','#ff9278','#ffcc72','#62e1ce','#b2a6fe','#899abf']
+function el(tag,t){let e=document.createElement(tag);e.textContent=t;return e}
+// Store XML parts in a local, uncompressed ZIP archive.
+function archive(files){
+ let parts=[],index=[],offset=0,size=0,enc=new TextEncoder()
+ let table=Array.from({length:256},(_,i)=>{for(let j=0;j<8;j++)i=i&1?0xedb88320^(i>>>1):i>>>1;return i})
+ function pack(...fields){let bytes=[];for(let [n,w] of fields)for(let i=0;i<w;i++)bytes.push(n>>>(8*i)&255);return Uint8Array.from(bytes)}
+ for(let [name,xml] of Object.entries(files)){
+  let path=enc.encode(name),buf=enc.encode(xml),crc=-1
+  for(let b of buf)crc=table[(crc^b)&255]^(crc>>>8)
+  let fields=[[20,2],[0,2],[0,2],[0,2],[33,2],[~crc,4],[buf.length,4],[buf.length,4],[path.length,2],[0,2]]
+  let head=pack([0x04034b50,4],...fields),entry=pack([0x02014b50,4],[20,2],...fields,[0,2],[0,2],[0,2],[0,4],[offset,4])
+  parts.push(head,path,buf);index.push(entry,path);size+=entry.length+path.length;offset+=head.length+path.length+buf.length
+ }
+ let n=index.length/2
+ return new Blob([...parts,...index,pack([0x06054b50,4],[0,4],[n,2],[n,2],[size,4],[offset,4],[0,2])])
+}
+function workbook(tabs){
+ let ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships',pkg='http://schemas.openxmlformats.org/package/2006/relationships'
+ let names=Object.keys(tabs),files={},each=fn=>names.map((name,j)=>fn(name,j+1)).join('')
+ let link=(i,type,path)=>'<Relationship Id="r'+i+'" Type="'+rel+'/'+type+'" Target="'+path+'"/>'
+ let links=body=>'<Relationships xmlns="'+pkg+'">'+body+'</Relationships>'
+ let override=(path,type)=>'<Override PartName="/xl/'+path+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.'+type+'+xml"/>'
+ files['[Content_Types].xml']='<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+override('workbook','sheet.main')+override('styles','styles')+each((n,i)=>override('worksheets/sheet'+i,'worksheet'))+'</Types>'
+ files['_rels/.rels']=links(link(1,'officeDocument','xl/workbook.xml'))
+ files['xl/_rels/workbook.xml.rels']=links(each((n,i)=>link(i,'worksheet','worksheets/sheet'+i+'.xml'))+link(99,'styles','styles.xml'))
+ files['xl/workbook.xml']='<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets>'+each((n,i)=>'<sheet name="'+n+'" sheetId="'+i+'" r:id="r'+i+'"/>')+'</sheets></workbook>'
+ files['xl/styles.xml']='<styleSheet xmlns="'+ns+'"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF115568"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf xfId="0" fontId="1" fillId="2" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'
+ function clean(v){let str=String(v??'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'');if(str.length>32767)str=str.slice(0,32700)+' … See JSON for full text';return str.split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;')}
+ each((name,i)=>{
+  let rows=tabs[name],width=rows[0].map(h=>/Advisories|Findings|Details|Changes|Next action|Analysis gaps|Value|Before|After/.test(h)?62:/IP|object|Control|Measure/.test(h)?35:21)
+  let cols=width.map((w,j)=>'<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+w+'" customWidth="1"/>').join('')
+  let body=rows.map((row,k)=>{
+   let h=k?Math.min(400,Math.max(32,...row.map((v,j)=>17*Math.ceil(String(v??'').length/(width[j]*.82))))):26
+   return '<row r="'+(k+1)+'" ht="'+h+'" customHeight="1">'+row.map(v=>typeof v==='number'&&Number.isSafeInteger(v)&&v<1e15?'<c><v>'+v+'</v></c>':'<c s="'+(k?0:1)+'" t="inlineStr"><is><t xml:space="preserve">'+clean(v)+'</t></is></c>').join('')+'</row>'
+  }).join('')
+  files['xl/worksheets/sheet'+i+'.xml']='<worksheet xmlns="'+ns+'"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+cols+'</cols><sheetData>'+body+'</sheetData><autoFilter ref="A1:'+String.fromCharCode(64+width.length)+rows.length+'"/></worksheet>'
+ })
+ return archive(files)
+}
+const tests=['Full traffic logging','IPS assigned','Antivirus assigned','Restricted sources','Restricted services','Web filter assigned','SSL profile assigned']
+let selected=new Set(tests),focusTest='',baseline='',sourceLabel='',changes=[],sequence=0
+function assess(r){
+ if(!r.profiles||r.action!=='accept'||r.priority==='Disabled')return []
+ let p=r.profiles,d=r.resolved
+ return [r.logging==='all'?'Met':r.logging==='unspecified'?'Unknown':'Review',
+ ...['ips-sensor','av-profile'].map(k=>p['profile-group']?'Unknown':p['utm-status']?.[0]==='enable'&&p[k]?'Met':p['utm-status']?.[0]==='disable'||p['utm-status']?.[0]==='enable'&&!p[k]?'Review':'Unknown'),
+ d?.[2]?d[2].some(a=>a[1]-a[0]===2**32)?'Review':'Met':'Unknown',
+ d?.[4]?d[4].some(a=>a[0]==='*')?'Review':'Met':'Unknown',
+ ...['webfilter-profile','ssl-ssh-profile'].map(k=>p['profile-group']?'Unknown':p[k]?'Met':p['utm-status']?.[0]==='enable'?'Review':'Unknown')]
+}
+function gaps(r){if(!r.audit)r.audit=assess(r);return tests.filter((t,i)=>selected.has(t)&&r.audit[i]&&r.audit[i]!=='Met')}
+function plan(r){
+ if(r.priority==='Disabled')return 'Confirm ownership and retention before cleanup.'
+ let a=[]
+ if(r.priority==='Partial')a.push('Resolve missing or unsupported fields and rerun the review before changing policy order.')
+ if(r.related)a.push('Compare with policy '+r.related+'. Confirm the intended action and exceptions with the owner. Validate representative flows before consolidating rules.')
+ if(r.priority==='Critical')a.push('Document required source and destination pairs. Test a narrower service list in staging and prepare a rollback.')
+ for(let t of gaps(r))a.push(['Confirm the logging mode and retention budget.','Check the effective IPS sensor and inspection exceptions.','Confirm antivirus coverage for the permitted protocols.','Validate required client subnets with the owner.','List approved applications and required ports.','Check whether web filtering applies to this traffic.','Confirm the intended TLS inspection mode and exceptions.'][tests.indexOf(t)])
+ return a.join(' ')||r.advisories[0]||'No additional action suggested by these checks.'
+}
+function metrics(rows){
+ let eligible=rows.filter(r=>r.audit.length)
+ return tests.map((t,i)=>[t,...['Met','Review','Unknown'].map(status=>eligible.filter(r=>r.audit[i]===status).length)])
+}
+function resetFilters(){focusTest='';$('filter').selectedIndex=0;$('q').value='';refresh()}
+function drawAudit(grp,nums){
+ let end=0,stops=nums.map((n,i)=>{let start=end;end+=n*100/grp.length;return colors[i]+' '+start+'% '+end+'%'})
+ $('ring').style.background='conic-gradient('+stops.join(',')+')'
+ $('total').textContent=grp.length.toLocaleString()
+ $('meters').replaceChildren()
+ for(let [t,m,r,u] of metrics(grp)){
+  if(!selected.has(t))continue
+  let b=el('button',t+' · '+m+' met / '+r+' review / '+u+' unknown')
+  b.className='meter';b.title='Show policies for review or verification'
+  let track=el('span','')
+  for(let [n,c] of [[m,'#54dbc0'],[r,'#ffac76'],[u,'#8496b3']]){
+   let v=el('i','');v.style.width=(100*n/(m+r+u||1))+'%';v.style.background=c;track.append(v)
+  }
+  b.append(track);b.onclick=()=>{focusTest=focusTest===t?'':t;$('filter').selectedIndex=0;refresh()};$('meters').append(b)
+ }
+ $('focus').textContent=focusTest?'Control filter · '+focusTest+' (review or unknown)':'All selected controls'
+}
+function operations(){
+ let vd=$('vd').selectedIndex?$('vd').value:null
+ let list=(db.extras||[]).filter(e=>!vd||e.vd===vd)
+ let cutoff=$('clock').value
+ for(let r of db.rules){
+  if(vd&&r.vd!==vd)continue
+  let end=r.ends?.match(/^(\d\d:\d\d)(?::\d\d)? (\d{4})[\/-](\d\d)[\/-](\d\d)$/)
+  if(end&&cutoff&&end[2]+'-'+end[3]+'-'+end[4]+'T'+end[1]<cutoff)list.push({vd:r.vd,category:'Past end',ref:r.id,line:r.policyLine,evidence:r.ends,next:'Verify schedule on the firewall before retiring.'})
+  if(r.usage)list.push({vd:r.vd,category:r.usage.hits===0?'Zero hits':'Activity',ref:r.id,line:r.policyLine,evidence:r.usage.hits+' hits · Last used '+r.usage.last,next:r.usage.hits===0?'Confirm counter resets and observation period before cleanup.':'Review activity against the business requirement.'})
+ }
+ return list.filter(e=>!$('kind').selectedIndex||e.category===$('kind').value)
+}
+function showOps(){
+ let list=operations()
+ $('opTitle').textContent='Advanced review · '+list.length+' records'
+ $('opRows').replaceChildren()
+ for(let x of list.slice(0,60)){
+  let row=el('article','')
+  row.append(el('b',x.category+' · '+x.vd+' / '+x.ref+' · Line '+x.line),el('p',x.evidence),el('p',x.next))
+  $('opRows').append(row)
+ }
+ $('opText').textContent=list.length>60?'First 60 shown. Export Excel for the complete selection.':list.length?'':'No matching evidence in this scope.'
+}
+function activity(raw){
+ let lines=raw.trim().split(/\r?\n/)
+ if(lines.shift()!=='vdom,id,hits,last_used'||!lines.length)throw Error('Expected vdom,id,hits,last_used and at least one row.')
+ let index=new Map(db.rules.map(r=>[JSON.stringify([r.vd,r.id]),r])),updates=new Map()
+ for(let [i,line] of lines.entries()){
+  let parts=line.split(',').map(x=>x.trim()),[v,id,h,last]=parts,r=index.get(JSON.stringify([v,id]))
+  if(parts.length!==4||!r||updates.has(r)||!/^\d+$/.test(h)||!Number.isSafeInteger(+h)||!(last==='?'||/^\d{4}-\d\d-\d\d$/.test(last)&&Number.isFinite(Date.parse(last))&&new Date(last).toISOString().slice(0,10)===last))throw Error('Check activity row '+(i+2)+' for an invalid date, counter, duplicate or unknown policy.')
+  updates.set(r,{hits:+h,last})
+ }
+ for(let r of db.rules)r.usage=updates.get(r)
+ return updates.size
+}
+$('kind').onchange=$('clock').onchange=showOps
+$('usage').onchange=async e=>{
+ let file=e.target.files[0],v=version;if(!file)return;e.target.value=''
+ try{if(file.size>3000000)throw Error('Maximum 3 MB.');let text=await file.text();if(v!==version)return
+ $('usageMsg').textContent=activity(text)+' policy counters linked.';refresh()
+ }catch(err){$('usageMsg').textContent=err.message+' Previous data retained.'}
+}
+
+function summary(){
+ return [['Measure','Value'],['KAVACH 0.7',new Date().toISOString()],['Input',sourceLabel],['Scope',$('vd').selectedIndex?$('vd').value:'All VDOMs'],['View',[$('filter').value,focusTest,$('q').value].filter(Boolean).join(' / ')],['Policies in report',shown.length],...levels.map(l=>[l,shown.filter(r=>r.priority===l).length]),['Enabled criteria',[...selected].join(', ')||'None'],['Advanced scope',$('kind').value+' · Firewall time '+($('clock').value||'unknown')],['Baseline',baseline||'None'],['Method','Match classification and control checks are independent. Controls cover enabled FortiGate accept rules. Unknown requires verification. Changes cover all domains.'],['Scope limits','IPv4 configuration only. Check partial policies and validate live traffic before changing rules. FQDNs are compared by name.']]
+}
+function tables(){
+ return {Summary:summary(),Controls:[['Control','Met','Review','Unknown'],...metrics(shown).filter(x=>selected.has(x[0]))],Policies:matrix(shown),Advanced:[['VDOM','Category','Reference','Line','Details','Next action'],...operations().map(e=>[e.vd,e.category,e.ref,e.line,e.evidence,e.next])],Changes:[['VDOM','ID','Status','Field','Before','After'],...changes]}
+}
+function diffRows(old,current){
+ let index=rows=>new Map(rows.map(r=>[JSON.stringify([r.vd,r.id]),r])),a=index(old),b=index(current),rows=[]
+ for(let k of new Set([...a.keys(),...b.keys()])){
+  let x=a.get(k),y=b.get(k),r=x||y
+  if(!x||!y){rows.push([r.vd,r.id,x?'Removed':'Added','Policy',x?.line||'',y?.line||'']);continue}
+  for(let key of ['order','name','action','source','destination','service','serviceRanges','window','logging','nat','profiles','priority','settings','related']){
+   let val=o=>typeof o==='object'?JSON.stringify(o):String(o??'')
+   let before=val(key==='serviceRanges'?x.resolved?.[4]:x[key]),after=val(key==='serviceRanges'?y.resolved?.[4]:y[key])
+   if(before!==after)rows.push([r.vd,r.id,'Changed',key,before,after])
+  }
+ }
+ return rows
+}
+
+$('view').onchange=()=>{focusTest='';$('filter').selectedIndex=0;refresh()}
+$('linkhits').onclick=()=>$('usage').click()
+$('download').onclick=()=>save('KAVACH-Review.xlsx',workbook(compactSheet()),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+const auditNames=['Critical','High','Review','Incomplete','No primary finding','Disabled']
+function bucket(r){
+ return r.priority==='Disabled'?5:r.priority==='Partial'?3:r.priority==='Critical'?0:r.priority==='High'?1:r.brief[0]?2:4
+}
+function drawPie(grp){
+ let totals=[0,0,0,0,0,0],palette=['#fa526e','#ff965c','#f6ce64','#b6a1ff','#42d6b2','#8194ac']
+ for(let r of grp)totals[bucket(r)]++
+ let n=grp.length,attention=n-totals[4]-totals[5],sum=0,arcs=[]
+ function pct(v){let x=100*v/(n||1);return x>0&&x<.1?'<0.1%':x<100&&x>99.9?'>99.9%':Number(x.toFixed(1))+'%'}
+ $('scopeLabel').textContent='POLICY AUDIT · '+($('vd').selectedIndex?$('vd').value:'ALL POLICIES')
+ $('brief').textContent=attention.toLocaleString('en-US')+' of '+n.toLocaleString('en-US')
+ $('ratio').textContent='Need attention ('+pct(attention)+') · Includes incomplete checks'
+ $('legend').replaceChildren()
+ totals.forEach((v,i)=>{
+  let start=sum;sum+=v
+  if(v)arcs.push(palette[i]+' '+100*start/n+'% '+100*sum/n+'%')
+  let button=el('button',''),dot=el('i','')
+  dot.style.background=palette[i];button.disabled=!v&&$('view').selectedIndex!==i+2
+  button.className=$('view').selectedIndex===i+2?'chosen':''
+  button.append(dot,el('span',auditNames[i]),el('b',v.toLocaleString('en-US')),el('em',pct(v)))
+  button.onclick=()=>{$('view').selectedIndex=$('view').selectedIndex===i+2?0:i+2;resetFilters()}
+  $('legend').append(button)
+ })
+ $('pie').style.background=arcs.length?'conic-gradient('+arcs.join(',')+')':'#8194ac'
+ $('pie').title=auditNames.map((x,i)=>x+' · '+totals[i]+' ('+pct(totals[i])+')').join('\n')
+ return totals
+}
+function refresh(){
+ page=0
+ let inVD=r=>!$('vd').selectedIndex||r.vd===$('vd').value
+ let grp=db.rules.filter(inVD),u=db.unused.filter(inVD)
+ showOps();$('un').textContent='Objects outside policy references · '+u.length
+ $('objects').textContent=u.map(x=>[x.vd,x.type,x.key].join(' / ')).join('\n')
+ for(let r of grp)r.brief=essential(r)
+ drawPie(grp)
+ $('vd').hidden=new Set(db.rules.map(r=>r.vd)).size<2
+ let nums=levels.map(l=>grp.filter(r=>r.priority===l).length)
+ $('stats').replaceChildren();$('bar').replaceChildren()
+ levels.forEach((l,i)=>{
+  let a=el('button',l);a.onclick=()=>{focusTest='';$('filter').value=$('filter').value===l?'All policies':l;refresh()};a.append(el('strong',nums[i]));a.style.color=colors[i];$('stats').append(a)
+  let b=el('span','');b.style.background=colors[i];b.style.width=nums[i]*100/grp.length+'%';$('bar').append(b)
+ })
+ drawAudit(grp,nums)
+ let active=grp.filter(r=>levels.indexOf(r.priority)<4),penalty=active.reduce((s,r)=>s+Math.min(100,[100,70,35,0][levels.indexOf(r.priority)]+(r.checks.length?10:0)),0)
+ let enabled=grp.length-nums[5]
+ $('score').textContent='Match coverage '+(enabled?(active.length*100/enabled).toFixed(1)+'% ('+active.length+'/'+enabled+' enabled)':'N/A')+' · Review index '+(active.length?Math.round(100-penalty/active.length)+'/100':'N/A')+' · '+active.length+' of '+grp.length+' policies analyzed · '+grp.filter(r=>r.advisories.length).length+' with advisories. '+(nums[4]?'Partial rules may affect findings.':'')
+ let q=$('q').value.trim().toLowerCase(),f=$('filter').value
+ shown=grp.filter(r=>(!focusTest||gaps(r).includes(focusTest))&&(f==='Selected control gaps'&&gaps(r).length||!$('filter').selectedIndex||r.priority===f||r.issues?.some(x=>x.kind===f)||f==='Control checks'&&r.advisories.length)&&(!q||[r.id,r.line,r.priority,destPorts(r),JSON.stringify(r.issues),...r.source.values,...r.destination.values,...r.findings,...r.advisories].join(' ').toLowerCase().includes(q)))
+ let mode=$('view').selectedIndex,known=grp.filter(x=>hitCount(x)!=='Unknown').length
+ $('hitnote').textContent='Hit data for '+known+' of '+grp.length+' policies · '+grp.filter(x=>hitCount(x)===0&&x.priority!=='Disabled').length+' enabled with zero hits · '+grp.filter(x=>x.mergeWith).length/2+' possible merge pairs.'+(known<grp.length?' Missing counts are unknown.':'')
+ if(mode>=8&&!focusTest&&!$('filter').selectedIndex)shown=shown.filter(r=>mode===8?hitCount(r)===0&&r.priority!=='Disabled':mode===9?!!r.mergeWith:hitCount(r)==='Unknown')
+ else if(mode>=2&&!focusTest&&!$('filter').selectedIndex)shown=shown.filter(r=>bucket(r)===$('view').selectedIndex-2)
+ if(!$('view').selectedIndex&&!q&&!focusTest&&!$('filter').selectedIndex){
+  shown=shown.filter(r=>bucket(r)<4).sort((a,b)=>levels.indexOf(a.priority)-levels.indexOf(b.priority))
+ }
+ $('view').disabled=!!focusTest||!!$('filter').selectedIndex
+ $('message').textContent=sourceLabel+(q||focusTest||$('filter').selectedIndex?' · Filtered list':'')+(db.empty.length?' · No policy section in '+db.empty.join(', '):'')
+ render()
+}
+function essential(r){
+ if(r.priority==='Disabled')return ['Disabled','No action suggested.']
+ let issues=r.issues||[],why=[],advice=[]
+ if(issues.length){
+  let x=issues[0]
+  why.push('Incomplete check · '+x.field+' · '+x.detail+' (line '+x.line+')'+(issues.length>1?' + '+(issues.length-1)+' more':''))
+  advice.push(x.fix)
+ }
+ if(r.related){
+  let conflict=r.notes.some(x=>x.includes('Conflicting shadow'))
+  why.push((conflict?'Conflicting action':r.notes.some(x=>x.includes('Duplicate'))?'Duplicate match':'Redundant match')+' · earlier policy '+r.related)
+  advice.push(conflict?'Confirm which action should apply before changing rule order.':'Compare NAT, inspection and logging with policy '+r.related+' before considering consolidation.')
+ }
+ if(r.priority==='Critical'){
+  why.unshift('All sources, destinations and services allowed on this interface pair')
+  advice.unshift('Confirm required flows with the owner and narrow the rule where possible.')
+ }else if(r.notes.some(x=>/Any source|Unrestricted source/.test(x))){
+  why.push('Any source allowed');advice.push('Check which client networks require access.')
+ }
+ if(r.logging==='disable'&&r.action==='accept'){why.push('Traffic logging disabled');advice.push('Verify logging requirements for this rule.')}
+ if(r.mergeWith){why.push('Possible merge with policy '+r.mergeWith+' · '+r.mergePorts);advice.push('Consider grouping '+r.mergeServices+'. Confirm ownership, logging and the need for separate counters first.')}
+ if(hitCount(r)===0&&!r.s){why.push('Zero recorded hits');advice.push('Confirm the observation period and counter resets.')}
+ if(r.s&&r.hits===0){why.push('Zero recorded hits');advice.push('Check the counter period before cleanup.')}
+ if(!why.length&&r.findings.length&&!r.related&&!issues.length&&r.priority!=='Clear'){why.push(r.findings[0]);advice.push(r.advisories[0]||'Verify the intended policy behavior.')}
+ return [why.join(' · '),advice.join(' ')]
+}
+function endpointText(x){
+ let list=x.values.map(v=>v.split(' · ').pop().replace(/ \(\d+\.\d+\..*$/,''))
+ return list.slice(0,2).join(', ')+(list.length>2?' + '+(list.length-2)+' more':'')
+}
+function compactSheet(){
+ let rows=[['VDOM','Policy ID','Source IP','Destination IP','Service','Destination ports','Policy hits','Last used','Action','Finding','Advisory','Merge with ID','Combined ports','Service details','Schedule'],...shown.map(r=>[r.vd,r.id,r.source.values.join(' | '),r.destination.values.join(' | '),r.service,destPorts(r),hitCount(r),lastSeen(r),r.action,r.brief[0]||'No primary finding',r.brief[1],r.mergeWith||'',r.mergePorts||'',r.portText,r.scheduleText])]
+ return {Policies:rows}
+}
+function render(all=false){
+ $('rows').replaceChildren();$('prev').disabled=!page;$('next').disabled=(page+1)*40>=shown.length
+ $('pager').hidden=shown.length<=40
+ $('count').textContent=shown.length+' policies · Page '+(page+1)+' / '+Math.max(1,Math.ceil(shown.length/40))
+ $('download').disabled=!shown.length
+ if(!shown.length)$('rows').append(el('p','No matching policies. Select All policies or clear the search.'))
+ for(let r of all?shown:shown.slice(page*40,page*40+40)){
+  let a=el('article','');a.className=r.priority
+  let head=el('div','');head.className='topline'
+  head.append(el('b',r.vd+' / '+r.id+(r.name?' · '+r.name:'')),el('span',r.service+'  ·  '+r.action.toUpperCase()))
+  let flow=el('div','');flow.className='traffic'
+  for(let [t,e] of [['Source',r.source],['Destination',r.destination]]){
+   let side=el('div','');side.append(el('small',t+(e.interfaces.length?' · '+e.interfaces.join(', '):'')),el('code',endpointText(e)));flow.append(side)
+  }
+  a.append(head,flow)
+  a.append(el('p','Destination · '+destPorts(r)+'   |   Hits · '+hitCount(r)+'   |   Last used · '+lastSeen(r)))
+  if(r.brief[0])a.append(el('h3',r.brief[0]),el('p',r.brief[1]))
+  else a.append(el('p','No primary finding.'))
+  let more=el('details','');more.append(el('summary','Policy details'+(r.policyLine?' · Line '+r.policyLine:'')),el('code',r.line),endpoint(r.source,'SOURCE'),endpoint(r.destination,'DESTINATION'),groupBox('FINDINGS',r.findings,'No additional match issue.'),groupBox('ADVISORIES',r.advisories,'None recorded.'))
+  if(r.profiles)more.append(el('p','Schedule · '+r.scheduleText),el('p','Service details · '+(r.portText||'Unresolved')))
+
+  a.append(more);$('rows').append(a)
+ }
+}
+function load(fn,label){
+ version++;$('report').hidden=true;$('extra').hidden=true;$('err').textContent='';$('message').textContent=''
+ try{
+  $('view').selectedIndex=0;db=fn();$('kind').selectedIndex=0;$('clock').value='';$('usageMsg').textContent='';for(let r of db.rules)r.audit=assess(r)
+  sourceLabel=label;baseline='';changes=[];focusTest='';change=[];$('diff').textContent='';$('old').value=''
+  $('vd').replaceChildren(new Option('All VDOMs',''))
+  for(let vd of new Set(db.rules.map(r=>r.vd)))$('vd').add(new Option(vd,vd))
+  $('filter').selectedIndex=0;$('q').value=''
+  $('message').textContent=label+' · '+db.rules.length+' policies'+(db.empty.length?' · No IPv4 policy section in '+db.empty.join(', '):'')
+  refresh();$('report').hidden=false;$('extra').hidden=false
+ }catch(e){$('err').textContent=e.message}
+}
+function compare(old,current){
+ let map=rows=>new Map(rows.map(r=>[JSON.stringify([r.vd,r.id]),r]))
+ let a=map(old),b=map(current),out=[]
+ for(let key of new Set([...a.keys(),...b.keys()])){
+  let x=a.get(key),y=b.get(key),r=x||y
+  let kind=!x?'Added':!y?'Removed':JSON.stringify(x,(k,v)=>k==='findings'||k==='policyLine'||k==='line'&&typeof v==='number'?undefined:v)!==JSON.stringify(y,(k,v)=>k==='findings'||k==='policyLine'||k==='line'&&typeof v==='number'?undefined:v)?'Changed or moved':''
+  if(kind)out.push([kind,r.vd,r.id].join(' · '))
+ }
+ return out
+}
+async function readFile(e,older){
+ let f=e.target.files[0];if(!f)return
+ e.target.value=''
+ let token=++sequence,v=older?version:++version
+ if(!older){$('report').hidden=true;$('extra').hidden=true;$('message').textContent='Reading file…';$('err').textContent=''}
+ else {baseline='';changes=[];change=[];$('diff').textContent='Reading baseline…'}
+ try{
+  if(f.size>32000000)throw Error('File exceeds 32 MB.')
+  let text=await f.text()
+  if(v!==version||token!==sequence)return
+  if(!older)load(()=>parse(text),f.name)
+  else{
+   if(db.rules[0].vd==='CSV'&&!db.rules[0].profiles)throw Error('Import a FortiGate file first.')
+   let previous=parse(text).rules
+   changes=diffRows(previous,db.rules);baseline=f.name
+   change=changes.map(x=>x.join(' · '))
+   $('diff').textContent=changes.length+' field or policy changes across all domains. Showing first 300. Full list in Excel and JSON.\n'+change.slice(0,300).join('\n')
+  }
+ }catch(err){if(v===version&&token===sequence){$(older?'diff':'err').textContent=err.message;if(!older)$('message').textContent=''}}
+}
+function save(name,text,type){
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+function matrix(rows){return [['VDOM','Order','ID','Priority','Policy line','Source interface','Source object','Source IP','Destination interface','Destination object','Destination IP','Service','Action','Analysis gaps','Details','Logging','Findings','Advisories','Next action','Control gaps','Hits','Last used','Service details','Schedule','Destination ports','Merge with ID','Combined ports'],...rows.map(r=>[r.vd,r.order,r.id,r.priority,r.policyLine,...[r.source,r.destination].flatMap(e=>[e.interfaces,e.objects,e.values].map(x=>x.join(" | "))),r.service,r.action,(r.issues||[]).map(x=>[x.kind,x.line,x.field,x.detail,x.fix].join(" · ")).join(" | "),r.line,r.logging,r.findings.join(' | '),r.advisories.join(' | '),plan(r),gaps(r).join(' | '),hitCount(r),lastSeen(r),r.portText,r.scheduleText,destPorts(r),r.mergeWith||'',r.mergePorts||''])]}
+function csv(rows){
+ let safe=x=>{let t=String(x??'').replace(/[\r\n\t]/g,' ');return '"'+(/^\s*[=+@-]/.test(t)?"'":"")+t.split('"').join('""')+'"'}
+ return '\uFEFF'+matrix(rows).map(row=>row.map(safe).join(',')).join('\r\n')
+}
+$('pick').onclick=()=>$('file').click()
+$('file').onchange=e=>readFile(e,false);$('old').onchange=e=>readFile(e,true)
+$('example').onclick=()=>load(()=>parse(sampleText),'Synthetic demo')
+$('sample').onclick=()=>save('sample-corrected.conf',sampleText,'text/plain')
+$('json').onclick=()=>save('KAVACH.json',JSON.stringify({time:new Date(),scope:$('scope').textContent,...db,advancedView:operations(),firewallTime:$('clock').value,baseline,changes,criteria:[...selected],sourceLabel},null,2),'application/json')
+$('excel').onclick=()=>save('KAVACH.csv',csv(shown),'text/csv')
+$('xlsx').onclick=()=>save('KAVACH.xlsx',workbook(tables()),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+$('pdf').onclick=()=>{
+ $('paper').textContent='KAVACH   /   FortiGate policy review   /   0.7\n'+summary().slice(1).map(x=>x.join('   ')).join('\n')+'\n'+tablesForPrint()
+ render(true);window.print();render()
+}
+function tablesForPrint(){return metrics(shown).filter(x=>selected.has(x[0])).map(([t,m,r,u])=>t+'    '+m+' met / '+r+' review / '+u+' unknown').join('\n')}
+$('clear').onclick=resetFilters
+for(let t of tests){
+ let label=el('label',t),box=el('input','');box.type='checkbox';box.checked=true
+ box.onchange=()=>{if(box.checked)selected.add(t);else selected.delete(t);focusTest='';refresh()}
+ label.append(box);$('criteria').append(label)
+}
+$('next').onclick=()=>{page++;render()};$('prev').onclick=()=>{page--;render()}
+$('vd').onchange=$('filter').onchange=$('q').oninput=refresh
+$('run').onclick=()=>load(()=>({rules:analyze($('input').value).map((r,i)=>details({...r,vd:'CSV',checks:[],order:i+1})),unused:[],empty:[]}),'CSV')
+$('reset').onclick=()=>{$('input').value=demo;$('run').onclick()}
+$('report').hidden=true
+</script>
